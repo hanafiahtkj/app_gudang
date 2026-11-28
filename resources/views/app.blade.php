@@ -33,10 +33,10 @@
         <script src="{{ asset('vendor/metrica/dist/assets/libs/simplebar/simplebar.min.js') }}"></script>
         <script src="{{ asset('vendor/metrica/dist/assets/libs/feather-icons/feather.min.js') }}"></script>
 
-        <script src="{{ asset('vendor/jquery/jquery.min.js') }}" crossorigin="anonymous" defer></script>
-        <script src="{{ asset('vendor/datatables.net/js/jquery.dataTables.min.js') }}" crossorigin="anonymous" defer></script>
-        <script src="{{ asset('vendor/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}" crossorigin="anonymous" defer></script>
-        <script src="{{ asset('vendor/Select-1.7.0/js/dataTables.select.min.js') }}" crossorigin="anonymous" defer></script>
+        <script src="{{ asset('vendor/jquery/jquery.min.js') }}" crossorigin="anonymous"></script>
+        <script src="{{ asset('vendor/datatables.net/js/jquery.dataTables.min.js') }}" crossorigin="anonymous"></script>
+        <script src="{{ asset('vendor/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}" crossorigin="anonymous"></script>
+        <script src="{{ asset('vendor/Select-1.7.0/js/dataTables.select.min.js') }}" crossorigin="anonymous"></script>
 
         <script src="{{ asset('vendor/metrica/dist/assets/libs/mobius1-selectr/selectr.min.js') }}"></script>
         <script src="{{ asset('vendor/metrica/dist/assets/libs/huebee/huebee.pkgd.min.js') }}"></script>
