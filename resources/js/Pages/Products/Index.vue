@@ -48,6 +48,9 @@ const setupEventListeners = () => {
 };
 
 const formatNumber = (value) => {
+    if (value === null || value === undefined || value === "") {
+        return "0";
+    }
     const decimalPart = value.toString().split(".")[1]; // Mengambil bagian desimal dari nilai
     const precision =
         decimalPart && parseInt(decimalPart) !== 0 ? decimalPart.length : 0; // Menetapkan precision berdasarkan nilai setelah titik desimal
@@ -91,7 +94,22 @@ const loadData = async () => {
                 {
                     data: "stock",
                     render: function (data, type, row) {
-                        return formatNumber(data);
+                        const stockVal = parseFloat(data ?? 0);
+                        const minStockVal = parseFloat(row.min_stock ?? 0);
+                        const formatted = formatNumber(stockVal);
+                        if (stockVal <= 0) {
+                            return `<span class="text-danger fw-bold">${formatted}</span>`;
+                        }
+                        if (stockVal <= minStockVal) {
+                            return `<span class="text-warning fw-bold">${formatted}</span>`;
+                        }
+                        return formatted;
+                    },
+                },
+                {
+                    data: "min_stock",
+                    render: function (data) {
+                        return formatNumber(data ?? 0);
                     },
                 },
                 { data: "unit" },
@@ -176,6 +194,7 @@ onMounted(() => {
                                     <tr>
                                         <th>Nama Produk</th>
                                         <th>Stock</th>
+                                        <th>Min. Stok</th>
                                         <th>Unit</th>
                                         <th>Keterangan</th>
                                         <th style="max-width: 180px">Aksi</th>

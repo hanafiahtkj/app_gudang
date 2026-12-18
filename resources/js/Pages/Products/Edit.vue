@@ -22,6 +22,7 @@ let events;
 const form = useForm({
     name: "",
     unit: "",
+    min_stock: 5,
     description: "",
     ...props.data,
 });
@@ -98,7 +99,7 @@ onMounted(() => {
                         <h6>Unit</h6>
                         <div class="form-group">
                             <input
-                                id="name"
+                                id="unit"
                                 type="text"
                                 placeholder=""
                                 class="form-control"
@@ -110,6 +111,26 @@ onMounted(() => {
                             />
                             <div class="invalid-feedback">
                                 {{ form.errors.unit }}
+                            </div>
+                        </div>
+
+                        <h6>Stok Minimum</h6>
+                        <div class="form-group">
+                            <input
+                                id="min_stock"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                placeholder="5"
+                                class="form-control"
+                                :class="{
+                                    'is-invalid': form.errors.min_stock,
+                                }"
+                                v-model="form.min_stock"
+                                autocomplete="off"
+                            />
+                            <div class="invalid-feedback">
+                                {{ form.errors.min_stock }}
                             </div>
                         </div>
 

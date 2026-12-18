@@ -13,6 +13,7 @@
         <link href="{{ asset('vendor/metrica/dist/assets/libs/mobius1-selectr/selectr.min.css') }}" rel="stylesheet" type="text/css" />
         <link href="{{ asset('vendor/metrica/dist/assets/libs/huebee/huebee.min.css') }}" rel="stylesheet" type="text/css" />
         <link href="{{ asset('vendor/metrica/dist/assets/libs/vanillajs-datepicker/css/datepicker.min.css') }}" rel="stylesheet" type="text/css" />
+        <link href="{{ asset('vendor/metrica/dist/assets/libs/apexcharts/apexcharts.css') }}" rel="stylesheet" type="text/css" />
 
         <link href="{{ asset('vendor/metrica/dist/assets/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css" />
         <link href="{{ asset('vendor/metrica/dist/assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
@@ -42,7 +43,7 @@
         <script src="{{ asset('vendor/metrica/dist/assets/libs/huebee/huebee.pkgd.min.js') }}"></script>
         <script src="{{ asset('vendor/metrica/dist/assets/libs/vanillajs-datepicker/js/datepicker-full.min.js') }}"></script>
 
-        {{-- <script src="{{ asset('vendor/metrica/dist/assets/libs/apexcharts/apexcharts.min.js') }}"></script> --}}
+        <script src="{{ asset('vendor/metrica/dist/assets/libs/apexcharts/apexcharts.min.js') }}"></script>
         {{-- <script src="{{ asset('vendor/metrica/dist/assets/js/pages/analytics-index.init.js') }}"></script> --}}
         <!-- App js -->
         <script src="{{ asset('vendor/metrica/dist/assets/js/app.js') }}"></script>

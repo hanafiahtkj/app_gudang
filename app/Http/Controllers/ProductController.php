@@ -119,12 +119,14 @@ class ProductController extends Controller
         $request->validate([
             'name' => 'required',
             'unit' => 'required',
+            'min_stock' => 'nullable|numeric|min:0',
             // 'description' => 'required',
         ]);
 
         Product::create([
             "name" => $request->name,
             "unit" => $request->unit,
+            "min_stock" => ($request->input('min_stock') === null || $request->input('min_stock') === '') ? 5 : $request->input('min_stock'),
             "description" => $request->description
         ]);
     }
@@ -155,11 +157,13 @@ class ProductController extends Controller
         $request->validate([
             'name' => 'required',
             'unit' => 'required',
+            'min_stock' => 'nullable|numeric|min:0',
             // 'description' => 'required',
         ]);
 
         $data = Product::findOrFail($id);
         $input = $request->except(['created_at', 'updated_at']);
+        $input['min_stock'] = ($request->input('min_stock') === null || $request->input('min_stock') === '') ? 0 : $request->input('min_stock');
         $data->update($input);
     }
 
