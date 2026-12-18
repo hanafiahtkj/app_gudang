@@ -336,7 +336,7 @@ class DashboardService
                 'low_count' => $lowCount,
                 'out_count' => $outCount,
             ],
-            'low_stock_products' => array_slice($lowStockItems, 0, 10),
+            'low_stock_products' => $lowStockItems,
         ];
     }
 

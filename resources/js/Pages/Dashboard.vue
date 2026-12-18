@@ -148,6 +148,7 @@ const props = defineProps({
 const isLoading = ref(false);
 const activeMainChartTab = ref("cashflow"); // 'cashflow' | 'laba'
 const activeDetailTab = ref("reductions"); // 'reductions' | 'warehouses'
+const activeStockTab = ref("all"); // 'all' | 'out' | 'low'
 
 const selectedPeriod = ref(props.filters?.period || "month");
 const selectedWarehouse = ref(
@@ -156,30 +157,73 @@ const selectedWarehouse = ref(
         : ""
 );
 
-const toHtmlMonth = (monthYear) => {
-    if (!monthYear || !monthYear.includes("/")) {
-        const now = new Date();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        return `${now.getFullYear()}-${m}`;
-    }
-    const [mm, yyyy] = monthYear.split("/");
-    return `${yyyy}-${mm}`;
+const getCurrentMonthYear = () => {
+    const now = new Date();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    return `${m}/${now.getFullYear()}`;
 };
 
-const toParamMonthYear = (htmlMonth) => {
-    if (!htmlMonth || !htmlMonth.includes("-")) {
-        return "";
-    }
-    const [yyyy, mm] = htmlMonth.split("-");
-    return `${mm}/${yyyy}`;
-};
+const selectedMonthYear = ref(props.filters?.month_year || getCurrentMonthYear());
 
-const selectedMonthInput = ref(toHtmlMonth(props.filters?.month_year));
-
+const monthPickerRef = ref(null);
 const mainChartRef = ref(null);
 const topBarChartRef = ref(null);
+let monthPickerInstance = null;
+let monthPickerEl = null;
+let isSyncingPicker = false;
 let mainChartInstance = null;
 let topBarChartInstance = null;
+
+const handleMonthChangeDate = (event) => {
+    if (isSyncingPicker) return;
+    const val = event?.target?.value;
+    if (!val) return;
+    selectedMonthYear.value = val;
+    selectedPeriod.value = "custom";
+    applyFilters();
+};
+
+const destroyMonthPicker = () => {
+    if (monthPickerEl) {
+        monthPickerEl.removeEventListener("changeDate", handleMonthChangeDate);
+        monthPickerEl = null;
+    }
+    if (monthPickerInstance) {
+        try {
+            monthPickerInstance.destroy();
+        } catch (e) {
+            // ignore cleanup error
+        }
+        monthPickerInstance = null;
+    }
+};
+
+const initMonthPicker = async () => {
+    await nextTick();
+    destroyMonthPicker();
+
+    if (!monthPickerRef.value || typeof window.Datepicker === "undefined") {
+        return;
+    }
+
+    monthPickerEl = monthPickerRef.value;
+    monthPickerInstance = new window.Datepicker(monthPickerEl, {
+        format: "mm/yyyy",
+        pickLevel: 1,
+        autohide: true,
+    });
+
+    if (selectedMonthYear.value) {
+        isSyncingPicker = true;
+        try {
+            monthPickerInstance.setDate(selectedMonthYear.value);
+        } finally {
+            isSyncingPicker = false;
+        }
+    }
+
+    monthPickerEl.addEventListener("changeDate", handleMonthChangeDate);
+};
 
 watch(
     () => props.filters,
@@ -191,7 +235,15 @@ watch(
                 ? String(newFilters.warehouse_id)
                 : "";
         if (newFilters.month_year) {
-            selectedMonthInput.value = toHtmlMonth(newFilters.month_year);
+            selectedMonthYear.value = newFilters.month_year;
+            if (monthPickerInstance) {
+                isSyncingPicker = true;
+                try {
+                    monthPickerInstance.setDate(newFilters.month_year);
+                } finally {
+                    isSyncingPicker = false;
+                }
+            }
         }
     },
     { deep: true }
@@ -203,7 +255,7 @@ const applyFilters = () => {
     };
 
     if (selectedPeriod.value === "custom") {
-        query.month_year = toParamMonthYear(selectedMonthInput.value);
+        query.month_year = selectedMonthYear.value || getCurrentMonthYear();
     }
 
     if (selectedWarehouse.value !== "") {
@@ -222,11 +274,6 @@ const applyFilters = () => {
 };
 
 const onPeriodChange = () => {
-    applyFilters();
-};
-
-const onMonthChange = () => {
-    selectedPeriod.value = "custom";
     applyFilters();
 };
 
@@ -332,6 +379,17 @@ const hasTopBarData = computed(
     () => Array.isArray(props.top_products?.fast_moving) && props.top_products.fast_moving.length > 0
 );
 
+const filteredLowStockProducts = computed(() => {
+    const list = props.low_stock_products || [];
+    if (activeStockTab.value === "out") {
+        return list.filter((item) => item.status === "out");
+    }
+    if (activeStockTab.value === "low") {
+        return list.filter((item) => item.status === "low");
+    }
+    return list;
+});
+
 const destroyMainChart = () => {
     if (mainChartInstance) {
         try {
@@ -417,7 +475,7 @@ const renderMainChart = async () => {
                 },
             },
             tooltip: {
-                theme: "dark",
+                theme: "light",
                 shared: true,
                 intersect: false,
                 y: {
@@ -484,7 +542,7 @@ const renderMainChart = async () => {
                 },
             },
             tooltip: {
-                theme: "dark",
+                theme: "light",
                 shared: true,
                 intersect: false,
                 y: {
@@ -544,7 +602,7 @@ const renderTopBarChart = async () => {
         dataLabels: {
             enabled: true,
             textAnchor: "start",
-            offsetX: 8,
+            offsetX: 18,
             style: {
                 colors: ["#334155"],
                 fontSize: "11px",
@@ -564,11 +622,12 @@ const renderTopBarChart = async () => {
         ],
         xaxis: {
             categories,
-            max: maxVal * 1.32,
+            max: Math.ceil(maxVal * 1.35),
+            tickAmount: 5,
             axisBorder: { show: false },
             axisTicks: { show: false },
             labels: {
-                formatter: (val) => formatNumber(val),
+                formatter: (val) => formatNumber(Math.round(val)),
             },
         },
         yaxis: {
@@ -581,7 +640,7 @@ const renderTopBarChart = async () => {
             },
         },
         tooltip: {
-            theme: "dark",
+            theme: "light",
             y: {
                 formatter: (val, opt) => {
                     const item = items[opt.dataPointIndex];
@@ -606,6 +665,17 @@ const renderTopBarChart = async () => {
 onMounted(() => {
     renderMainChart();
     renderTopBarChart();
+    if (selectedPeriod.value === "custom") {
+        initMonthPicker();
+    }
+});
+
+watch(selectedPeriod, (newPeriod) => {
+    if (newPeriod === "custom") {
+        initMonthPicker();
+    } else {
+        destroyMonthPicker();
+    }
 });
 
 watch(
@@ -625,6 +695,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
+    destroyMonthPicker();
     destroyMainChart();
     destroyTopBarChart();
 });
@@ -670,10 +741,14 @@ onBeforeUnmount(() => {
                             <input
                                 v-if="selectedPeriod === 'custom'"
                                 id="dashboardMonthFilter"
-                                type="month"
-                                class="form-control form-control-sm dash-control"
-                                v-model="selectedMonthInput"
-                                @change="onMonthChange"
+                                ref="monthPickerRef"
+                                type="text"
+                                readonly
+                                class="form-control form-control-sm dash-control-month"
+                                :value="selectedMonthYear"
+                                placeholder="MM/YYYY"
+                                autocomplete="off"
+                                aria-label="Pilih Bulan dan Tahun"
                             />
 
                             <select
@@ -1115,7 +1190,7 @@ onBeforeUnmount(() => {
             <div class="row g-3 mb-3">
                 <div class="col-lg-6">
                     <div class="card dash-card h-100 mb-0">
-                        <div class="card-header d-flex align-items-center justify-content-between gap-2 py-2.5">
+                        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2 py-2.5">
                             <div class="d-flex align-items-center gap-2">
                                 <h5 class="card-title mb-0">Daftar Stok Kosong &amp; Menipis</h5>
                                 <span
@@ -1125,16 +1200,50 @@ onBeforeUnmount(() => {
                                     {{ alerts.low_stock_count }} Barang
                                 </span>
                             </div>
-                            <Link :href="route('products.index')" class="btn btn-sm btn-outline-secondary">
-                                Semua Produk
-                            </Link>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Filter Status Stok">
+                                    <button
+                                        type="button"
+                                        class="btn"
+                                        :class="activeStockTab === 'all' ? 'btn-primary' : 'btn-outline-secondary'"
+                                        @click="activeStockTab = 'all'"
+                                    >
+                                        Semua
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn"
+                                        :class="activeStockTab === 'out' ? 'btn-danger' : 'btn-outline-secondary'"
+                                        @click="activeStockTab = 'out'"
+                                    >
+                                        Kosong ({{ warehouse_summary.stock_health?.out_count ?? 0 }})
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn"
+                                        :class="activeStockTab === 'low' ? 'btn-warning text-dark' : 'btn-outline-secondary'"
+                                        @click="activeStockTab = 'low'"
+                                    >
+                                        Menipis ({{ warehouse_summary.stock_health?.low_count ?? 0 }})
+                                    </button>
+                                </div>
+                                <Link :href="route('products.index')" class="btn btn-sm btn-outline-secondary">
+                                    Semua Produk
+                                </Link>
+                            </div>
                         </div>
                         <div class="card-body p-0">
-                            <div v-if="low_stock_products.length === 0" class="text-center text-muted py-5 px-3">
+                            <div v-if="filteredLowStockProducts.length === 0" class="text-center text-muted py-5 px-3">
                                 <i class="ti ti-circle-check display-5 text-success d-block mb-2"></i>
-                                <p class="mb-0">Semua stok produk dalam kondisi aman.</p>
+                                <p class="mb-0">
+                                    {{
+                                        low_stock_products.length === 0
+                                            ? "Semua stok produk dalam kondisi aman."
+                                            : "Tidak ada produk pada kategori status ini."
+                                    }}
+                                </p>
                             </div>
-                            <div v-else class="table-responsive">
+                            <div v-else class="table-responsive low-stock-scroll">
                                 <table class="table table-sm table-hover align-middle mb-0">
                                     <thead class="table-light">
                                         <tr>
@@ -1147,7 +1256,7 @@ onBeforeUnmount(() => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="(item, idx) in low_stock_products" :key="item.id">
+                                        <tr v-for="(item, idx) in filteredLowStockProducts" :key="item.id">
                                             <td class="ps-3 text-muted">{{ idx + 1 }}</td>
                                             <td class="fw-semibold">{{ item.name }}</td>
                                             <td class="text-end num-tabular">
@@ -1395,6 +1504,13 @@ onBeforeUnmount(() => {
     min-width: 130px;
 }
 
+.dashboard-page .dash-control-month {
+    width: 108px;
+    background-color: #fff;
+    cursor: pointer;
+    text-align: center;
+}
+
 .dashboard-page .dash-card {
     border-radius: 12px;
     border: 1px solid #eef1f6;
@@ -1490,5 +1606,36 @@ onBeforeUnmount(() => {
 .dashboard-page .table > :not(caption) > * > * {
     padding-top: 0.48rem;
     padding-bottom: 0.48rem;
+}
+
+.dashboard-page .low-stock-scroll {
+    max-height: 390px;
+    overflow-y: auto;
+}
+
+.dashboard-page .low-stock-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #f8fafc;
+}
+
+.dashboard-page :deep(.apexcharts-tooltip) {
+    color: #1e293b !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12) !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+.dashboard-page :deep(.apexcharts-tooltip-title) {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-weight: 600 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.dashboard-page :deep(.apexcharts-tooltip-text),
+.dashboard-page :deep(.apexcharts-tooltip-text-y-label),
+.dashboard-page :deep(.apexcharts-tooltip-text-y-value) {
+    color: #1e293b !important;
 }
 </style>
