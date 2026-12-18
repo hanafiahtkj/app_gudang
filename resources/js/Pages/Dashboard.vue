@@ -522,16 +522,19 @@ const renderTopBarChart = async () => {
     const options = {
         chart: {
             type: "bar",
-            height: 300,
+            height: 320,
             toolbar: { show: false },
             fontFamily: "inherit",
         },
-        colors: ["#f97316"],
+        colors: ["#f4a882"],
         plotOptions: {
             bar: {
                 horizontal: true,
-                borderRadius: 4,
-                barHeight: "62%",
+                borderRadius: 5,
+                barHeight: "58%",
+                dataLabels: {
+                    position: "top",
+                },
             },
         },
         fill: {
@@ -539,20 +542,20 @@ const renderTopBarChart = async () => {
             gradient: {
                 shade: "light",
                 type: "horizontal",
-                shadeIntensity: 0.2,
-                gradientToColors: ["#2563eb"],
+                shadeIntensity: 0.1,
+                gradientToColors: ["#7fa6f6"],
                 inverseColors: false,
-                opacityFrom: 0.95,
-                opacityTo: 0.95,
+                opacityFrom: 0.82,
+                opacityTo: 0.88,
                 stops: [0, 100],
             },
         },
         dataLabels: {
             enabled: true,
             textAnchor: "start",
-            offsetX: 6,
+            offsetX: 8,
             style: {
-                colors: ["#334155"],
+                colors: ["#475569"],
                 fontSize: "11px",
                 fontWeight: 600,
             },
@@ -570,7 +573,7 @@ const renderTopBarChart = async () => {
         ],
         xaxis: {
             categories,
-            max: maxVal * 1.28,
+            max: maxVal * 1.32,
             axisBorder: { show: false },
             axisTicks: { show: false },
             labels: {
