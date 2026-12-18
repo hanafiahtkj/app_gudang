@@ -526,7 +526,7 @@ const renderTopBarChart = async () => {
             toolbar: { show: false },
             fontFamily: "inherit",
         },
-        colors: ["#f4a882"],
+        colors: ["#60a5fa"],
         plotOptions: {
             bar: {
                 horizontal: true,
@@ -538,24 +538,15 @@ const renderTopBarChart = async () => {
             },
         },
         fill: {
-            type: "gradient",
-            gradient: {
-                shade: "light",
-                type: "horizontal",
-                shadeIntensity: 0.1,
-                gradientToColors: ["#7fa6f6"],
-                inverseColors: false,
-                opacityFrom: 0.82,
-                opacityTo: 0.88,
-                stops: [0, 100],
-            },
+            type: "solid",
+            opacity: 0.92,
         },
         dataLabels: {
             enabled: true,
             textAnchor: "start",
             offsetX: 8,
             style: {
-                colors: ["#475569"],
+                colors: ["#334155"],
                 fontSize: "11px",
                 fontWeight: 600,
             },
